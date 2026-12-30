@@ -1,0 +1,5 @@
+out/
+*.log
+*.bak
+*.zip
+Protokoll_*.txt

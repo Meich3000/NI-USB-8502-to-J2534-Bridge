@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Baut und testet nur. Fuers Release die geprueften Dateien von Hand hochladen (byte-gleich, siehe SHA256SUMS.txt).
+name: build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686 gcc-mingw-w64-x86-64 mono-devel libmono-system-windows-forms4.0-cil zip
+      - run: ./build.sh
+      - name: Installer-Logik testen
+        run: |
+          cd out/tmp
+          mcs -langversion:5 -sdk:4.5 -out:SetupTest.exe -r:System.Xml.dll -resource:NI8502PT.dll -resource:PassThruTest.exe ../../setup/Core.cs ../../test/SetupTest.cs
+          sudo mono SetupTest.exe /tmp/setuptest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NI8502-ODIS-Bridge
+          path: |
+            out/NI8502-ODIS-Bridge-*
+            out/SHA256SUMS.txt

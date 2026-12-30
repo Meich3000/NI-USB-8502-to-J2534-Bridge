@@ -1,0 +1,6 @@
+*.cmd text eol=crlf
+*.ps1 -text
+scripts/LIESMICH.txt -text
+*.sh text eol=lf
+*.jpg binary
+*.ico binary

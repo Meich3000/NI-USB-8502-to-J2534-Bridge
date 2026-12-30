@@ -1,0 +1,9 @@
+# Änderungen
+
+## 1.1.0 (30.12.2026)
+Erste öffentliche Version. Getestet mit ODIS-Engineering (Gateway-Flash 2:19 min) und Blue Gecko (1:51 min).
+- `NI8502PT.dll`: SAE J2534-1 (04.04) für das NI USB-8502 über NI-XNET, rohes CAN mit 11- und 29-Bit-IDs
+- meldet ODIS eine feste Spannung und Klemme 15, damit der Diagnoseeinstieg nicht mit `ODS8001E` abbricht
+- Setup-Programm (Deutsch/Englisch) mit Statusanzeige, Gateway-Test und Entfernen
+- ergänzt den fehlenden ODIS-Eintrag `VW_D_PDU_API_OE` automatisch, mit Sicherung
+- Skriptpaket als Alternative zur EXE

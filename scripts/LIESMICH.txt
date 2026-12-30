@@ -1,0 +1,39 @@
+NI USB-8502 als VCI fuer ODIS-E (Bruecke 1.1.0, Paket ohne Setup-EXE)
+=======================================================
+ODIS-E -> VW D-PDU API -> PduProtocolLayer.J2534.exe -> NI8502PT.dll
+       -> NI-XNET -> USB-8502 -> CAN
+
+VORAUSSETZUNG
+NI-XNET (32-Bit-nixnet.dll) ist installiert.
+
+REIHENFOLGE
+1. ODIS beenden, dann "1_Installieren.cmd". Das erledigt alles in einem
+   Schritt, auch den Eintrag VW_D_PDU_API_OE in rdf64.xml (mit Sicherung).
+   Eine vorhandene Version 1.0.0 wird einfach ueberschrieben.
+2. Gateway anschliessen, "2_Testen.cmd": "ERGEBNIS: ALLES OK".
+3. ODIS-E starten, Diagnose-Interface "J2534 PassThru-Interface",
+   Geraet "NI USB-8502".
+
+Sind in ODIS einmal keine Interfaces mehr da: "1_Installieren.cmd" noch
+einmal ausfuehren.
+Wechsel Tischaufbau/Fahrzeug: "3_Einstellungen.cmd", Terminierung.
+
+SPANNUNG
+Das USB-8502 kann Klemme 30 und Klemme 15 nicht messen. Ohne Angabe sieht
+ODIS 0,000 V und bricht den Diagnoseeinstieg ab (ODS8001E). Deshalb meldet
+die Bruecke fest 12500 mV und "Zuendung ein". Dieser Wert ist NICHT
+gemessen: ODIS warnt damit nicht vor leerer Batterie.
+
+GRENZEN
+- Ein CAN-Kanal (OBD 6/14), klassisches CAN, bis 1 Mbit/s.
+- Kein CAN FD, kein DoIP, keine K-Line.
+- Flashen: am Tisch erfolgreich getestet (Gateway: ODIS-E 2:19, Blue Gecko 1:51).
+  Eigenbau ohne Freigabe, auf eigene Verantwortung, nur mit stabiler Spannung.
+
+PROTOKOLL
+C:\ProgramData\NI8502-PassThru\NI8502PT.log
+Es enthaelt alle Botschaften, also auch Fahrgestellnummern.
+
+NEU IN 1.1.0
+- Spannung und Klemme 15 werden an ODIS gemeldet.
+- ODIS-Eintrag wird bei der Installation automatisch ergaenzt.
