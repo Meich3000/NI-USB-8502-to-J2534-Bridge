@@ -36,8 +36,8 @@ Flash eines ausgebauten Gateways (J533, `3Q0907530AA`, Hardware `3Q0907530C`, So
 | Prozessor | Intel Core i5-13600T, 14 Kerne, 20 Threads | Intel Core i5-1145G7 vPro, 4 Kerne, 8 Threads |
 | Arbeitsspeicher | 32 GB | 16 GB LPDDR4X-4266 |
 | Betriebssystem | Windows 11 Pro x64, Build 26300 | Windows 11 Pro, 26H2 |
-| Speicherintegrität (HVCI) | **eingeschaltet** | nicht geprüft |
-| Secure Boot | aus | nicht geprüft |
+| Speicherintegrität (HVCI) | **eingeschaltet** | **eingeschaltet** |
+| Secure Boot | aus | **eingeschaltet** |
 
 Der Lauf auf dem Shuttle laut ODIS: 1.523.200 Byte, 0 Wiederholungen, 97,988 s.
 
@@ -110,7 +110,7 @@ Damit ODIS das Interface annimmt, waren drei Dinge nötig:
 
 <a id="voraussetzungen"></a>
 ## 4. Voraussetzungen
-- Windows 10/11 x64. Getestet mit Windows 11, auch mit eingeschalteter Speicherintegrität.
+- Windows 10/11 x64. Getestet mit Windows 11, auch mit eingeschalteter Speicherintegrität und Secure Boot.
 - NI USB-8502. Den NI-XNET-Treiber 26.8 holt das Setup bei Bedarf selbst direkt bei National Instruments: 49 MB statt mehrerer Gigabyte, ohne NI-Programme und NI-Dienste. Ein vorhandenes [NI-XNET](https://www.ni.com/en/support/downloads/drivers/download.ni-xnet.html) mit 32-Bit-DLL wird weiterverwendet.
 - Internetverbindung für den Treiber-Download (rund 245 MB, bei fehlender Visual-C++-Laufzeit 285 MB).
 - ODIS-Engineering (getestet mit VW D-PDU API 31.0.0 und 34.0.0) oder Blue Gecko.
