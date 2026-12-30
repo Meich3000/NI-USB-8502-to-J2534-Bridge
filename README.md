@@ -34,8 +34,8 @@ Flash eines ausgebauten Gateways (J533, `3Q0907530AA`, Hardware `3Q0907530C`, So
 | | Shuttle DH610 | Lenovo ThinkPad X1 Carbon Gen 9 |
 |---|---|---|
 | Prozessor | Intel Core i5-13600T, 14 Kerne, 20 Threads | Intel Core i5-1145G7 vPro, 4 Kerne, 8 Threads |
-| Arbeitsspeicher | 32 GB | 16 GB LPDDR4X-4266 |
-| Betriebssystem | Windows 11 Pro x64, Build 26300 | Windows 11 Pro, 26H2 |
+| Arbeitsspeicher | 32 GB DDR4-3200, Micron/Crucial CT16G4SFRA32A | 16 GB LPDDR4X-4266 |
+| Betriebssystem | Windows 11 Pro, 26H2 | Windows 11 Pro, 26H2 |
 | Speicherintegrität (HVCI) | **eingeschaltet** | **eingeschaltet** |
 | Secure Boot | aus | **eingeschaltet** |
 
