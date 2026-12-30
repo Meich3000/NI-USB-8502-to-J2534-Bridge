@@ -39,9 +39,6 @@ Flashing a gateway on the bench (J533, `3Q0907530AA`, hardware `3Q0907530C`, sof
 | Operating system | Windows 11 Pro x64, build 26300 |
 | Memory integrity (HVCI) | **on** |
 | Secure Boot | off |
-| ODIS Engineering | VW D-PDU API 31.0.0, MCD kernel 24.0.0 |
-| NI software before | none, the driver was fetched by setup 1.2.0 |
-| Log | sequence only, not every frame |
 | Result reported by ODIS | 1,523,200 bytes, 0 retries, 97.988 s |
 
 **The two runs on the development PC in detail** (with every frame logged):

@@ -39,9 +39,6 @@ Flash eines ausgebauten Gateways (J533, `3Q0907530AA`, Hardware `3Q0907530C`, So
 | Betriebssystem | Windows 11 Pro x64, Build 26300 |
 | Speicherintegrität (HVCI) | **eingeschaltet** |
 | Secure Boot | aus |
-| ODIS-Engineering | VW D-PDU API 31.0.0, MCD-Kernel 24.0.0 |
-| NI-Software vorher | keine, der Treiber kam über Setup 1.2.0 |
-| Protokoll | nur Ablauf, nicht jede Botschaft |
 | Ergebnis laut ODIS | 1.523.200 Byte, 0 Wiederholungen, 97,988 s |
 
 **Die beiden Läufe auf dem Entwicklungs-PC im Detail** (mit Protokoll jeder Botschaft):
