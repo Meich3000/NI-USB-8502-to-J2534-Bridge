@@ -27,7 +27,7 @@ namespace Ni8502Setup
 
     public static class Core
     {
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
         public const int DefaultMillivolt = 12500;
         public const string ApiName = "VW_D_PDU_API_OE";
         const string PtRoot = @"SOFTWARE\WOW6432Node\PassThruSupport.04.04";
@@ -112,7 +112,7 @@ namespace Ni8502Setup
         }
 
         // ---- Installieren / Entfernen ----
-        static void CheckOdis()
+        public static void CheckOdis()
         {
             string p = RunningOdis();
             if (p.Length > 0) throw new CoreException(T("Bitte zuerst ODIS beenden. Es läuft noch: ", "Please close ODIS first. Still running: ") + p);
@@ -129,8 +129,8 @@ namespace Ni8502Setup
         {
             CheckOdis();
             if (!DriverPresent) throw new CoreException(T(
-                "Der NI-XNET-Treiber fehlt (nixnet.dll, 32 Bit). Bitte zuerst NI-XNET von NI installieren.",
-                "The NI-XNET driver is missing (32-bit nixnet.dll). Please install NI-XNET from NI first."));
+                "Der NI-XNET-Treiber fehlt (nixnet.dll, 32 Bit).",
+                "The NI-XNET driver is missing (32-bit nixnet.dll)."));
             Directory.CreateDirectory(Target);
             Extract("NI8502PT.dll", DllPath);
             Extract("PassThruTest.exe", TestPath);
@@ -183,7 +183,7 @@ namespace Ni8502Setup
             using (RegistryKey r = Hklm().OpenSubKey(PtRoot, true))
                 if (r != null) r.DeleteSubKeyTree(PtKey.Substring(PtRoot.Length + 1), false);
             foreach (string d in new[] { Target, Data }) if (Directory.Exists(d)) Directory.Delete(d, true);
-            log(T("[ OK ]    Brücke entfernt. Der NI-Treiber bleibt installiert.", "[ OK ]    Bridge removed. The NI driver stays installed."));
+            log(T("[ OK ]    Brücke entfernt", "[ OK ]    Bridge removed"));
         }
 
         // ---- D-PDU-API-Liste (rdf64.xml) ----

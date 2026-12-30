@@ -4,3 +4,5 @@ scripts/LIESMICH.txt -text
 *.sh text eol=lf
 *.jpg binary
 *.ico binary
+driver/*.txt text eol=crlf
+scripts/NI-Treiber/LIESMICH.txt -text

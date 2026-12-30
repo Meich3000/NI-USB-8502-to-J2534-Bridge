@@ -60,7 +60,7 @@ function ODIS-Pruefen {
 function Installieren {
   Test-Belegt
   $nx = Join-Path $env:windir 'SysWOW64\nixnet.dll'
-  if (-not (Test-Path $nx)) { throw 'Der NI-XNET-Treiber fehlt (nixnet.dll, 32 Bit). Bitte zuerst NI-XNET von NI installieren.' }
+  if (-not (Test-Path $nx)) { throw 'Der NI-XNET-Treiber fehlt (nixnet.dll, 32 Bit). Bitte zuerst NI-Treiber\NI-Treiber-holen.cmd ausfuehren.' }
   New-Item -ItemType Directory -Force $Ziel, $Daten | Out-Null
   foreach ($f in 'NI8502PT.dll', 'PassThruTest.exe') {
     Copy-Item -LiteralPath (Join-Path $Paket "Programm\$f") -Destination $Ziel -Force

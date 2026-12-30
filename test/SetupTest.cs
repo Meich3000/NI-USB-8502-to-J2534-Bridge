@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Prueft setup/Core.cs in einem Wegwerf-Ordner: mono SetupTest.exe <Ordner>. NICHT auf einem echten PC starten (schreibt in HKLM).
+// Prueft setup/Core.cs und setup/Driver.cs in einem Wegwerf-Ordner: mono SetupTest.exe <Ordner> [netz]. Mit "netz" laedt es 285 MB von NI. NICHT auf einem echten PC starten (schreibt in HKLM).
 using System;
 using System.IO;
 using Ni8502Setup;
@@ -63,7 +63,56 @@ static class SetupTest
         Core.Install(new Settings(), log);
         Ok("ohne ODIS trotzdem installiert", Core.Registered);
         Core.Uninstall(false, log);
+        if (a.Length > 1 && a[1] == "netz") DriverTest(r, log);
         Console.WriteLine(bad == 0 ? "ALLES OK" : bad + " FEHLER");
         return bad;
+    }
+
+    // leerer PC: keine NI-Dateien, keine Visual-C++-Laufzeit
+    static void DriverTest(string r, Action<string> log)
+    {
+        File.Delete(r + "/Win/SysWOW64/nixnet.dll");
+        Directory.CreateDirectory(r + "/Win/System32"); Directory.CreateDirectory(r + "/Win/INF");
+        var calls = new System.Collections.Generic.List<string>();
+        bool runtime = false; int code = 0; string inf = null;
+        Driver.FileVersion = delegate { return runtime ? new Version(14, 44) : null; };
+        Driver.Run = delegate(string e, string p)
+        {
+            calls.Add(Path.GetFileName(e) + " " + p);
+            if (p.StartsWith("/add-driver"))
+            {
+                string f = p.Split('"')[1], o = Path.GetDirectoryName(f);
+                if (File.Exists(o + "/nixnetusb.sys") && File.Exists(o + "/nixnetusb.cat")) File.Copy(f, inf = r + "/Win/INF/oem7.inf", true);
+            }
+            else if (e.EndsWith(".exe") && p.StartsWith("/install") && new FileInfo(e).Length < 10000000) throw new Exception("redist");
+            return code;
+        };
+        int max = 0;
+        Action<string, int> prog = delegate(string w, int p) { max = Math.Max(max, p); };
+        byte[] eula = Driver.Eula(log, prog);
+        Ok("Lizenztext", System.Text.Encoding.ASCII.GetString(eula, 0, 5) == "{\\rtf" && max == 100);
+        Driver.Install(log, prog);
+        Ok("Laufzeit und Treiber angestossen", calls.Count == 3 && calls[0].StartsWith("vc_redist.x64") && calls[1].StartsWith("vc_redist.x86") && calls[2].StartsWith("pnputil") && inf != null);
+        int n = 0;
+        foreach (string l in File.ReadAllLines("../../driver/dateien.txt"))
+        {
+            string[] d = l.Split(new[] { ' ' }, 3), t = d.Length == 3 ? d[2].Split('\\') : null;
+            if (t == null || t[0] == "Treiber") continue;
+            string z = t[0] == "Runtime" ? r + "/Win/" + (t[1] == "x64" ? "System32/" : "SysWOW64/") + t[2] : r + "/PD/National Instruments/NI-XNET/" + (t[1].EndsWith(".enb") ? "firmware/" : "") + t[1];
+            using (FileStream f = File.OpenRead(z)) if (NiPaket.Hash(f) == d[0]) n++;
+        }
+        Ok("42 Dateien am richtigen Ort", n == 42);
+        Ok("Arbeitsordner aufgeraeumt", !Directory.Exists(Core.Target + "/download"));
+        Core.Install(new Settings(), log);
+        Ok("danach laeuft die Bridge-Installation", Core.Registered && Driver.InstalledByUs);
+
+        File.WriteAllText(r + "/Win/System32/nixnet.dll", "fremd"); runtime = true; calls.Clear();
+        Driver.Install(log, prog);
+        Ok("fremde Datei bleibt, keine Laufzeit doppelt", File.ReadAllText(r + "/Win/System32/nixnet.dll") == "fremd" && calls.Count == 1);
+        calls.Clear();
+        Core.Uninstall(false, log); Driver.Uninstall(log);
+        Ok("Treiber entfernt", !Driver.InstalledByUs && !Core.DriverPresent && !File.Exists(r + "/Win/System32/nixnthm.dll") && calls.Count == 1 && calls[0].Contains("oem7.inf"));
+        code = 5;
+        Ok("pnputil-Fehler wird gemeldet und aufgeraeumt", Fail(delegate { Driver.Install(log, prog); }).Contains("5") && !Core.DriverPresent && !Driver.InstalledByUs && !Directory.Exists(Core.Target + "/download"));
     }
 }

@@ -86,30 +86,34 @@ Damit ODIS das Interface annimmt, waren drei Dinge nötig:
 | `src/ni8502pt.c` | die Brücke `NI8502PT.dll` |
 | `src/passthrutest.c` | `PassThruTest.exe`, prüft das Interface mit demselben Ablauf wie ODIS |
 | `setup/` | Setup-Programm (C#) |
+| `driver/` | Adressen und Prüfsummen der NI-Pakete und der Entpacker dafür |
 | `scripts/` | dasselbe als Skriptpaket ohne EXE |
 | `test/` | simulierte `nixnet.dll` und Test der Installer-Logik |
 
 <a id="voraussetzungen"></a>
 ## 4. Voraussetzungen
 - Windows 10/11 x64. Getestet mit Windows 11.
-- NI USB-8502 und der [NI-XNET-Treiber von National Instruments](https://www.ni.com/en/support/downloads/drivers/download.ni-xnet.html). Getestet mit den Treiberdateien der Version 26.8.
+- NI USB-8502. Den NI-XNET-Treiber 26.8 holt das Setup bei Bedarf selbst direkt bei National Instruments: 49 MB statt mehrerer Gigabyte, ohne NI-Programme und NI-Dienste. Ein vorhandenes [NI-XNET](https://www.ni.com/en/support/downloads/drivers/download.ni-xnet.html) mit 32-Bit-DLL wird weiterverwendet.
+- Internetverbindung für den Treiber-Download (rund 245 MB, bei fehlender Visual-C++-Laufzeit 285 MB).
 - ODIS-Engineering (getestet mit VW D-PDU API 34.0.0) oder Blue Gecko.
 - Kabel von D-Sub 9 auf OBD: Pin 7 → OBD 6 (CAN_H), Pin 2 → OBD 14 (CAN_L), Pin 3 → OBD 5 (Masse).
 
 <a id="installation"></a>
 ## 5. Installation
-1. NI-XNET-Treiber installieren und das USB-8502 anstecken.
-2. ODIS beenden und `NI8502-ODIS-Bridge-Setup-1.1.0.exe` aus den [Releases](../../releases) starten.
-3. **Tischaufbau** (Abschlusswiderstand ein) oder **Fahrzeug** (aus) wählen, dann **Installieren**.
+1. USB-8502 anstecken und ODIS beenden.
+2. `NI8502-ODIS-Bridge-Setup-1.2.0.exe` aus den [Releases](../../releases) starten.
+3. **Tischaufbau** (Abschlusswiderstand ein) oder **Fahrzeug** (aus) wählen, dann **Installieren**. Fehlt der NI-Treiber, zeigt das Setup zuerst den Lizenzvertrag von NI und lädt ihn dann.
 4. Gateway anschließen, **Gateway testen**. Am Ende muss `ERGEBNIS: ALLES OK` stehen. Der Test liest nur.
 5. In ODIS als Diagnose-Interface **„J2534 PassThru-Interface“** und dann **„NI USB-8502“** wählen.
 
-Die EXE ist nicht signiert. Windows SmartScreen zeigt deshalb einen Hinweis. Prüfsummen stehen in `SHA256SUMS.txt`. Wer keine EXE starten will, nimmt das ZIP und darin `1_Installieren.cmd`.
+Die EXE ist nicht signiert. Windows SmartScreen zeigt deshalb einen Hinweis. Prüfsummen stehen in `SHA256SUMS.txt`. Wer keine EXE starten will, nimmt das ZIP: erst `NI-Treiber\NI-Treiber-holen.cmd`, dann `1_Installieren.cmd`.
 
 **Was das Setup ändert**
 
 | Änderung | „Entfernen“ im Setup |
 |---|---|
+| NI-Treiber, nur falls er fehlt: 38 DLLs in `System32` und `SysWOW64`, Firmware in `C:\ProgramData\National Instruments\NI-XNET`, Gerätetreiber `nixnetusb`, Registry-Pfade unter `HKLM\SOFTWARE\National Instruments\NI-XNET` (64 und 32 Bit) | auf Wunsch, es verschwindet nur selbst Installiertes |
+| Visual-C++-Laufzeit von Microsoft, nur falls sie fehlt oder zu alt ist | bleibt |
 | Ordner `C:\Program Files (x86)\NI8502-PassThru` | wird gelöscht |
 | Ordner `C:\ProgramData\NI8502-PassThru` (Einstellungen, Protokoll) | wird gelöscht |
 | `HKLM\SOFTWARE\WOW6432Node\PassThruSupport.04.04\0_NI_USB-8502` | wird gelöscht |
@@ -150,7 +154,7 @@ Mit GCC 13-win32 und Binutils 2.41.90 entsteht `NI8502PT.dll` byte-gleich zu der
 
 <a id="lizenz"></a>
 ## 9. Herkunft, Lizenz und Marken
-Eigenständig entwickelt auf Grundlage von SAE J2534-1. Die Schnittstelle zwischen VW D-PDU API und J2534 wurde nur untersucht, um Interoperabilität herzustellen. Das Repo enthält keine Dateien von NI oder Volkswagen und umgeht keine Schutzfunktionen.
+Eigenständig entwickelt auf Grundlage von SAE J2534-1. Die Schnittstelle zwischen VW D-PDU API und J2534 wurde nur untersucht, um Interoperabilität herzustellen. Das Repo enthält keine Dateien von NI oder Volkswagen und umgeht keine Schutzfunktionen. Den Treiber lädt jeder Nutzer selbst von den Servern von NI und akzeptiert dabei deren Lizenz. NI unterstützt offiziell nur den eigenen Installer.
 
 Lizenz: [GPL-3.0](LICENSE).
 

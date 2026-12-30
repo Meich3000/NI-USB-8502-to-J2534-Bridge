@@ -11,8 +11,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("NI USB-8502 ODIS Bridge Setup")]
 [assembly: AssemblyProduct("NI USB-8502 ODIS Bridge")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace Ni8502Setup
 {
@@ -25,6 +25,8 @@ namespace Ni8502Setup
         readonly CheckBox frames = new CheckBox();
         readonly Button install = new Button(), test = new Button(), remove = new Button();
         readonly TextBox log = new TextBox();
+        readonly ProgressBar bar = new ProgressBar();
+        readonly Label step = new Label();
         bool busy;
 
         static string T(string de, string en) { return Core.T(de, en); }
@@ -69,6 +71,11 @@ namespace Ni8502Setup
             Button(b, remove, T("Entfernen", "Uninstall"), false);
             Add(grid, b);
 
+            bar.Dock = DockStyle.Fill; bar.Height = 10; bar.Visible = false;
+            step.AutoSize = true; step.Visible = false; step.ForeColor = Color.DimGray;
+            Add(grid, step);
+            Add(grid, bar);
+
             log.Multiline = true; log.ReadOnly = true; log.ScrollBars = ScrollBars.Vertical; log.Dock = DockStyle.Fill;
             log.BackColor = Color.FromArgb(246, 248, 250); log.BorderStyle = BorderStyle.FixedSingle; log.Font = new Font("Consolas", 9f);
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -100,66 +107,108 @@ namespace Ni8502Setup
         void RefreshState()
         {
             bool reg = Core.Registered;
-            SetState(0, Core.DriverPresent, T("NI-XNET-Treiber vorhanden", "NI-XNET driver present"), T("NI-XNET-Treiber fehlt (nixnet.dll, 32 Bit)", "NI-XNET driver missing (32-bit nixnet.dll)"));
+            SetState(0, Core.DriverPresent, T("NI-XNET-Treiber vorhanden", "NI-XNET driver present"), T("NI-XNET-Treiber fehlt (wird beim Installieren von NI geholt)", "NI-XNET driver missing (fetched from NI during installation)"));
             SetState(1, reg, T("Brücke installiert", "Bridge installed"), T("Brücke nicht installiert", "Bridge not installed"));
             SetState(2, Core.EntryOk(), T("ODIS-E findet die VW-D-PDU-API", "ODIS-E can find the VW D-PDU API"), T("ODIS-Eintrag " + Core.ApiName + " fehlt (wird beim Installieren ergänzt)", "ODIS entry " + Core.ApiName + " missing (added during installation)"));
-            install.Text = reg ? T("Übernehmen", "Apply") : T("Installieren", "Install");
-            test.Enabled = remove.Enabled = reg;
+            install.Text = reg && Core.DriverPresent ? T("Übernehmen", "Apply") : T("Installieren", "Install");
+            test.Enabled = reg && Core.DriverPresent;
+            remove.Enabled = reg || Driver.InstalledByUs;
         }
         void Log(string s)
         {
             if (InvokeRequired) { BeginInvoke(new Action<string>(Log), s); return; }
             log.AppendText(s + "\r\n");
         }
+        void Progress(string what, int percent)
+        {
+            if (InvokeRequired) { BeginInvoke(new Action<string, int>(Progress), what, percent); return; }
+            step.Visible = bar.Visible = busy;
+            step.Text = what + "  " + percent + " %";
+            bar.Value = Math.Max(0, Math.Min(100, percent));
+        }
+        // Arbeit im Hintergrund, damit das Fenster bedienbar bleibt
         void Run(Action a)
         {
-            UseWaitCursor = true;
-            try { a(); }
-            catch (Exception e) { Log(T("[FEHLER]  ", "[ERROR]   ") + e.Message); }
-            finally { UseWaitCursor = false; RefreshState(); }
+            log.Clear();
+            busy = true;
+            install.Enabled = test.Enabled = remove.Enabled = bench.Enabled = car.Enabled = volt.Enabled = frames.Enabled = false;
+            var t = new Thread(delegate()
+            {
+                try { a(); }
+                catch (Exception e) { Log(T("[FEHLER]  ", "[ERROR]   ") + e.Message); }
+                BeginInvoke(new Action(delegate
+                {
+                    busy = false;
+                    step.Visible = bar.Visible = false;
+                    install.Enabled = bench.Enabled = car.Enabled = volt.Enabled = frames.Enabled = true;
+                    RefreshState();
+                }));
+            });
+            t.IsBackground = true;
+            t.Start();
+        }
+        bool AcceptEula(byte[] rtf)
+        {
+            using (var f = new Form { Text = T("Lizenzvertrag von National Instruments", "National Instruments license agreement"), Font = Font, ClientSize = new Size(780, 640), StartPosition = FormStartPosition.CenterParent, MinimizeBox = false, ShowInTaskbar = false })
+            {
+                var box = new RichTextBox { Dock = DockStyle.Fill, ReadOnly = true, BackColor = Color.White, BorderStyle = BorderStyle.None };
+                using (var m = new MemoryStream(rtf)) box.LoadFile(m, RichTextBoxStreamType.RichText);
+                var p = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Padding = new Padding(8) };
+                Button no = new Button { DialogResult = DialogResult.Cancel }, yes = new Button { DialogResult = DialogResult.OK };
+                Button(p, no, T("Ablehnen", "Decline"), false);
+                Button(p, yes, T("Akzeptieren", "Accept"), true);
+                f.Controls.Add(box);
+                f.Controls.Add(p);
+                f.CancelButton = no;
+                return f.ShowDialog(this) == DialogResult.OK;
+            }
         }
         void DoInstall()
         {
             if (!bench.Checked && !car.Checked) { MessageBox.Show(this, T("Bitte zuerst Tischaufbau oder Fahrzeug wählen.", "Please choose bench or vehicle first."), Text); return; }
-            log.Clear();
+            bool driver = !Core.DriverPresent;
+            if (driver && MessageBox.Show(this, T(
+                "Der NI-XNET-Treiber fehlt.\n\nDas Setup lädt ihn direkt von National Instruments (rund 245 MB, bei fehlender Visual-C++-Laufzeit 285 MB) und behält davon nur 49 MB. Es werden keine NI-Programme und keine NI-Dienste installiert.\n\nFortfahren?",
+                "The NI-XNET driver is missing.\n\nThe setup downloads it directly from National Instruments (about 245 MB, or 285 MB if the Visual C++ runtime is missing) and keeps only 49 MB. No NI applications and no NI services are installed.\n\nContinue?"),
+                Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return;
+            var s = new Settings { Termination = bench.Checked, Millivolt = (int)(volt.Value * 1000), LogFrames = frames.Checked };
             Run(delegate
             {
-                Core.Install(new Settings { Termination = bench.Checked, Millivolt = (int)(volt.Value * 1000), LogFrames = frames.Checked }, Log);
+                Core.CheckOdis();
+                if (driver)
+                {
+                    byte[] rtf = Driver.Eula(Log, Progress);
+                    if (!(bool)Invoke(new Func<bool>(delegate { return AcceptEula(rtf); }))) { Log(T("Lizenz abgelehnt. Es wurde nichts installiert.", "License declined. Nothing was installed.")); return; }
+                    Driver.Install(Log, Progress);
+                }
+                Core.Install(s, Log);
                 Log("");
+                if (driver) Log(T("USB-8502 anstecken, falls noch nicht geschehen, und \"Gateway testen\" klicken.", "Plug in the USB-8502 if you have not done so yet and click \"Test gateway\"."));
                 Log(T("Fertig. In ODIS als Interface \"J2534 PassThru-Interface\" und dann \"NI USB-8502\" wählen.", "Done. In ODIS choose \"J2534 PassThru\" as interface, then \"NI USB-8502\"."));
             });
         }
         void DoRemove()
         {
-            if (MessageBox.Show(this, T("Brücke entfernen? Der NI-Treiber bleibt installiert.", "Remove the bridge? The NI driver stays installed."), Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+            if (MessageBox.Show(this, T("Brücke entfernen?", "Remove the bridge?"), Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
             bool entry = Core.EntryAddedByUs && MessageBox.Show(this, T("Auch den ergänzten ODIS-Eintrag " + Core.ApiName + " entfernen?\n\nAndere Interfaces in ODIS-E brauchen ihn. Im Zweifel: Nein.",
                 "Also remove the added ODIS entry " + Core.ApiName + "?\n\nOther interfaces in ODIS-E need it. If in doubt: No."), Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
-            log.Clear();
-            Run(delegate { Core.Uninstall(entry, Log); });
+            bool driver = Driver.InstalledByUs && MessageBox.Show(this, T("Auch den NI-Treiber entfernen, den dieses Projekt installiert hat?", "Also remove the NI driver that this project installed?"),
+                Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+            Run(delegate { Core.Uninstall(entry, Log); if (driver) Driver.Uninstall(Log); });
         }
         void DoTest()
         {
-            log.Clear();
-            string odis = Core.RunningOdis();
-            if (odis.Length > 0) { Log(T("[FEHLER]  Bitte zuerst ODIS beenden: ", "[ERROR]   Please close ODIS first: ") + odis); return; }
-            busy = true; install.Enabled = test.Enabled = remove.Enabled = false;
-            var t = new Thread(delegate()
+            Run(delegate
             {
-                try
+                Core.CheckOdis();
+                var i = new ProcessStartInfo(Core.TestPath, "-still -dauer 100") { UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true };
+                using (Process p = Process.Start(i))
                 {
-                    var i = new ProcessStartInfo(Core.TestPath, "-still -dauer 100") { UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true };
-                    using (Process p = Process.Start(i))
-                    {
-                        string l;
-                        while ((l = p.StandardOutput.ReadLine()) != null) Log(l);
-                        p.WaitForExit();
-                    }
+                    string l;
+                    while ((l = p.StandardOutput.ReadLine()) != null) Log(l);
+                    p.WaitForExit();
                 }
-                catch (Exception e) { Log(T("[FEHLER]  ", "[ERROR]   ") + e.Message); }
-                BeginInvoke(new Action(delegate { busy = false; install.Enabled = true; RefreshState(); }));
             });
-            t.IsBackground = true;
-            t.Start();
         }
 
         [STAThread]

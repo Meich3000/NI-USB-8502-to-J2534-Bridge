@@ -1,10 +1,11 @@
-NI USB-8502 als VCI fuer ODIS-E (Bruecke 1.1.0, Paket ohne Setup-EXE)
+NI USB-8502 als VCI fuer ODIS-E (Bruecke, Paket ohne Setup-EXE)
 =======================================================
 ODIS-E -> VW D-PDU API -> PduProtocolLayer.J2534.exe -> NI8502PT.dll
        -> NI-XNET -> USB-8502 -> CAN
 
 VORAUSSETZUNG
-NI-XNET (32-Bit-nixnet.dll) ist installiert.
+NI-XNET (32-Bit-nixnet.dll) ist installiert. Fehlt es:
+"NI-Treiber\NI-Treiber-holen.cmd" ausfuehren.
 
 REIHENFOLGE
 1. ODIS beenden, dann "1_Installieren.cmd". Das erledigt alles in einem

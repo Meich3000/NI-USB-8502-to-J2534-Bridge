@@ -86,30 +86,34 @@ Three things were needed for ODIS to accept the interface:
 | `src/ni8502pt.c` | the bridge, `NI8502PT.dll` |
 | `src/passthrutest.c` | `PassThruTest.exe`, checks the interface using the same sequence as ODIS |
 | `setup/` | setup program (C#) |
+| `driver/` | addresses and checksums of the NI packages, plus the unpacker |
 | `scripts/` | the same as a script package without EXE (German) |
 | `test/` | simulated `nixnet.dll` and a test of the installer logic |
 
 <a id="requirements"></a>
 ## 4. Requirements
 - Windows 10/11 x64. Tested on Windows 11.
-- NI USB-8502 and the [NI-XNET driver from National Instruments](https://www.ni.com/en/support/downloads/drivers/download.ni-xnet.html). Tested with the driver files of version 26.8.
+- NI USB-8502. If the NI-XNET driver 26.8 is missing, the setup fetches it directly from National Instruments: 49 MB instead of several gigabytes, without NI applications or services. An existing [NI-XNET](https://www.ni.com/en/support/downloads/drivers/download.ni-xnet.html) installation with the 32-bit DLL is used as is.
+- Internet connection for the driver download (about 245 MB, or 285 MB if the Visual C++ runtime is missing).
 - ODIS Engineering (tested with VW D-PDU API 34.0.0) or Blue Gecko.
 - Cable from D-Sub 9 to OBD: pin 7 → OBD 6 (CAN_H), pin 2 → OBD 14 (CAN_L), pin 3 → OBD 5 (ground).
 
 <a id="installation"></a>
 ## 5. Installation
-1. Install the NI-XNET driver and plug in the USB-8502.
-2. Close ODIS and start `NI8502-ODIS-Bridge-Setup-1.1.0.exe` from the [releases](../../releases).
-3. Choose **Bench** (termination on) or **Vehicle** (off), then **Install**.
+1. Plug in the USB-8502 and close ODIS.
+2. Start `NI8502-ODIS-Bridge-Setup-1.2.0.exe` from the [releases](../../releases).
+3. Choose **Bench** (termination on) or **Vehicle** (off), then **Install**. If the NI driver is missing, the setup first shows the NI license agreement and then downloads it.
 4. Connect the gateway and click **Test gateway**. The output (in German) must end with `ERGEBNIS: ALLES OK`. The test only reads.
 5. In ODIS choose the **J2534 PassThru** interface, then **"NI USB-8502"**.
 
-The EXE is not signed, so Windows SmartScreen shows a notice. Checksums are in `SHA256SUMS.txt`. If you prefer not to run an EXE, use the ZIP and its `1_Installieren.cmd`.
+The EXE is not signed, so Windows SmartScreen shows a notice. Checksums are in `SHA256SUMS.txt`. If you prefer not to run an EXE, use the ZIP: first `NI-Treiber\NI-Treiber-holen.cmd`, then `1_Installieren.cmd`.
 
 **What the setup changes**
 
 | Change | "Uninstall" in the setup |
 |---|---|
+| NI driver, only if missing: 38 DLLs in `System32` and `SysWOW64`, firmware in `C:\ProgramData\National Instruments\NI-XNET`, device driver `nixnetusb`, registry paths under `HKLM\SOFTWARE\National Instruments\NI-XNET` (64 and 32-bit) | optional, removes only what the setup installed |
+| Microsoft Visual C++ runtime, only if missing or too old | kept |
 | Folder `C:\Program Files (x86)\NI8502-PassThru` | deleted |
 | Folder `C:\ProgramData\NI8502-PassThru` (settings, log) | deleted |
 | `HKLM\SOFTWARE\WOW6432Node\PassThruSupport.04.04\0_NI_USB-8502` | deleted |
@@ -150,7 +154,7 @@ With GCC 13-win32 and Binutils 2.41.90 the resulting `NI8502PT.dll` is byte-iden
 
 <a id="license"></a>
 ## 9. Origin, license and trademarks
-Developed independently on the basis of SAE J2534-1. The interface between the VW D-PDU API and J2534 was examined solely to achieve interoperability. The repo contains no files from NI or Volkswagen and does not bypass any protection features.
+Developed independently on the basis of SAE J2534-1. The interface between the VW D-PDU API and J2534 was examined solely to achieve interoperability. The repo contains no files from NI or Volkswagen and does not bypass any protection features. Each user downloads the driver from NI's own servers and accepts NI's license. NI officially supports only its own installer.
 
 License: [GPL-3.0](LICENSE).
 

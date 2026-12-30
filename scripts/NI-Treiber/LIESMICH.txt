@@ -1,0 +1,24 @@
+NI-XNET-Treiber fuer das USB-8502, schlank
+==========================================
+Holt den Treiber direkt bei National Instruments und behaelt nur, was das
+USB-8502 braucht: 45 Dateien, 49 MB. Kein NI Package Manager, kein
+NI-Programm, kein NI-Dienst. Dieses Paket enthaelt selbst keine NI-Dateien.
+
+ABLAUF
+1. USB-8502 anstecken.
+2. "NI-Treiber-holen.cmd" starten.
+3. Lizenzvertrag von NI lesen und akzeptieren.
+4. Download abwarten (etwa 245 MB), dann mit J installieren.
+5. Am Ende muss stehen: "CAN-Port CAN1 laesst sich oeffnen".
+Danach die ODIS-Bridge installieren.
+
+Es entsteht der Ordner NI-USB-8502-Treiber mit Installieren, Testen und
+Entfernen. Er ist fuer den eigenen PC gedacht. Bitte nicht weitergeben:
+Die Dateien darin gehoeren NI.
+
+HINWEISE
+- Fest auf Version 26.8 eingestellt. Jede Datei wird per SHA-256 geprueft.
+- Nicht installieren, wenn schon das normale NI-XNET auf dem PC ist.
+- Fehlt die Visual-C++-Laufzeit (x64 und x86, ab 14.44), bitte bei Microsoft
+  holen. Die Setup-EXE der Bridge erledigt das selbst.
+- Kein offizielles Angebot von NI. NI unterstuetzt nur den eigenen Installer.
