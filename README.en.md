@@ -34,7 +34,7 @@ Flashing a gateway on the bench (J533, `3Q0907530AA`, hardware `3Q0907530C`, sof
 | | Shuttle DH610 | Lenovo ThinkPad X1 Carbon Gen 9 |
 |---|---|---|
 | Processor | Intel Core i5-13600T, 14 cores, 20 threads | Intel Core i5-1145G7 vPro, 4 cores, 8 threads |
-| Memory | 32 GB DDR4-3200, Micron/Crucial CT16G4SFRA32A | 16 GB LPDDR4X-4266 |
+| Memory | 32 GB DDR4-3200<br>Crucial CT16G4SFRA32A | 16 GB LPDDR4X-4266 |
 | Operating system | Windows 11 Pro, 26H2 | Windows 11 Pro, 26H2 |
 | Memory integrity (HVCI) | **on** | **on** |
 | Secure Boot | off | **on** |
