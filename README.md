@@ -4,7 +4,7 @@
 
 ![NI USB-8502 als VCI in ODIS](docs/images/banner.jpg)
 
-Das CAN-Interface **NI USB-8502** als VCI in ODIS-Engineering und Blue Gecko 😉: Diagnose und Flashen, ohne die Programme zu verändern. **Gateway geflasht in 1:51 min.**
+Das CAN-Interface **NI USB-8502** als VCI in ODIS-Engineering und Blue Gecko 😉: Diagnose und Flashen, ohne die Programme zu verändern. **Gateway geflasht in 1:38 min.**
 
 Der Weg ist bewusst der kleinstmögliche: **eine DLL mit 59 kB, ein J2534-Registry-Eintrag, ein Listeneintrag für die VW D-PDU API.** Kein eigener Kerneltreiber, kein Dienst, kein Autostart, kein NI-Programm im Hintergrund.
 
@@ -21,11 +21,20 @@ Der Weg ist bewusst der kleinstmögliche: **eine DLL mit 59 kB, ein J2534-Regist
 
 <a id="referenz"></a>
 ## 1. Referenzwerte
-Flash eines ausgebauten Gateways (J533, `3Q0907530AA`, Hardware `3Q0907530C`, Software 5366) am 30.12.2026, CAN mit 500 kbit/s. Dasselbe Gateway, dieselbe Datei, zwei Programme:
+Flash eines ausgebauten Gateways (J533, `3Q0907530AA`, Hardware `3Q0907530C`, Software 5366) am 30.12.2026, CAN mit 500 kbit/s. Immer dieselbe Datei:
+
+| Lauf | Gesamtdauer laut Programm |
+|---|---|
+| **ODIS-Engineering, frischer PC, alles mit Setup 1.2.0 installiert** | **1:38 min** |
+| Blue Gecko 😉, Entwicklungs-PC | 1:51 min |
+| ODIS-Engineering, Entwicklungs-PC | 2:19 min |
+
+Auf dem frischen PC war vorher nie Software von NI installiert. Den Treiber hat das Setup geholt.
+
+**Die beiden Läufe auf dem Entwicklungs-PC im Detail** (mit Protokoll jeder Botschaft):
 
 | Messwert | Blue Gecko 😉 | ODIS-Engineering |
 |---|---|---|
-| **Gesamtdauer laut Programm** | **1:51 min** | **2:19 min** |
 | Übertragene Flashdaten | 1.523.200 Byte | 1.523.200 Byte |
 | Blöcke | 2.975 | 2.975 |
 | Reine Übertragung | 101 s | 128 s |
@@ -35,14 +44,13 @@ Flash eines ausgebauten Gateways (J533, `3Q0907530AA`, Hardware `3Q0907530C`, So
 
 In beiden Protokollen zusammen stehen über 440.000 gesendete CAN-Botschaften. Jede wurde vom Bus bestätigt, keine ging verloren. Die Detailprotokollierung war dabei eingeschaltet.
 
-Die ODX-Datei ist 3.060.923 Byte groß, weil sie die Daten als Hex-Text enthält. Übertragen wurde beide Male der komplette Inhalt.
+Die ODX-Datei ist 3.060.923 Byte groß, weil sie die Daten als Hex-Text enthält. Übertragen wurde der komplette Inhalt.
 
 **Zum Vergleich**
 
 | Interface | Gateway-Flash |
 |---|---|
-| **NI USB-8502, Blue Gecko** | **1:51 min** |
-| **NI USB-8502, ODIS-Engineering** | **2:19 min** |
+| **NI USB-8502 mit dieser Brücke** | **1:38 bis 2:19 min** |
 | VAS5054A mit [VAS5054A_Win11_x64_RESURRECTED](https://github.com/Meich3000/VAS5054A_Win11_x64_RESURRECTED) | 4:07 min |
 
 Das sind Einzelwerte, keine Messreihe. Eigene Zeiten mit anderen Interfaces sind als [Issue](../../issues) willkommen, am besten mit Programm, Teilenummer und Dateigröße.
@@ -124,7 +132,7 @@ Die EXE ist nicht signiert. Windows SmartScreen zeigt deshalb einen Hinweis. Pr�
 > [!WARNING]
 > **Die Spannung ist nicht gemessen.** ODIS sieht immer den eingestellten Festwert (12,5 V) und „Zündung ein“, auch wenn die Versorgung einbricht. Beim Flashen muss die Spannung deshalb unabhängig überwacht und stabil gehalten werden.
 
-- Flashen ist mit einem Gateway am Tisch zweimal erfolgreich getestet, je einmal mit ODIS-Engineering und Blue Gecko. Im Fahrzeug ist die Brücke noch nicht getestet.
+- Flashen ist mit einem Gateway am Tisch dreimal erfolgreich getestet, zweimal mit ODIS-Engineering und einmal mit Blue Gecko, auf zwei PCs. Im Fahrzeug ist die Brücke noch nicht getestet.
 - Ein Kanal, klassisches CAN bis 1 Mbit/s. Kein CAN FD, kein DoIP, keine K-Line.
 - Eigenbau ohne Freigabe von NI oder Volkswagen. Nutzung auf eigene Verantwortung.
 - ODIS schreibt beim Öffnen eines Steuergeräts Werkstattcode und Datum hinein. Das macht ODIS mit jedem Interface.
@@ -147,7 +155,7 @@ Ubuntu 24.04:
 sudo apt install gcc-mingw-w64-i686 gcc-mingw-w64-x86-64 mono-devel libmono-system-windows-forms4.0-cil zip
 ./build.sh
 ```
-Mit GCC 13-win32 und Binutils 2.41.90 entsteht `NI8502PT.dll` byte-gleich zu der Datei, mit der beide Referenzflashs liefen:
+Mit GCC 13-win32 und Binutils 2.41.90 entsteht `NI8502PT.dll` byte-gleich zu der Datei, mit der alle Referenzflashs liefen:
 ```
 2cbc1a83c7a47dd8b64c2fa93d031ca5c646c59c00a8bca0a5e179a2663433ae  NI8502PT.dll
 ```

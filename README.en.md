@@ -4,7 +4,7 @@
 
 ![NI USB-8502 as a VCI in ODIS](docs/images/banner.en.jpg)
 
-Use the **NI USB-8502** CAN interface as a VCI in ODIS Engineering and Blue Gecko 😉: diagnostics and flashing, without modifying either application. **Gateway flashed in 1:51 min.**
+Use the **NI USB-8502** CAN interface as a VCI in ODIS Engineering and Blue Gecko 😉: diagnostics and flashing, without modifying either application. **Gateway flashed in 1:38 min.**
 
 The approach is deliberately as small as possible: **one 59 kB DLL, one J2534 registry entry, one list entry for the VW D-PDU API.** No custom kernel driver, no service, no autostart, no NI application running in the background.
 
@@ -21,11 +21,20 @@ The approach is deliberately as small as possible: **one 59 kB DLL, one J2534 re
 
 <a id="reference"></a>
 ## 1. Reference results
-Flashing a gateway on the bench (J533, `3Q0907530AA`, hardware `3Q0907530C`, software 5366) on 30 December 2026, CAN at 500 kbit/s. Same gateway, same file, two applications:
+Flashing a gateway on the bench (J533, `3Q0907530AA`, hardware `3Q0907530C`, software 5366) on 30 December 2026, CAN at 500 kbit/s. Always the same file:
+
+| Run | Total time reported by the application |
+|---|---|
+| **ODIS Engineering, fresh PC, everything installed with setup 1.2.0** | **1:38 min** |
+| Blue Gecko 😉, development PC | 1:51 min |
+| ODIS Engineering, development PC | 2:19 min |
+
+The fresh PC never had any NI software installed before. The setup fetched the driver.
+
+**The two runs on the development PC in detail** (with every frame logged):
 
 | Measurement | Blue Gecko 😉 | ODIS Engineering |
 |---|---|---|
-| **Total time reported by the application** | **1:51 min** | **2:19 min** |
 | Flash data transferred | 1,523,200 bytes | 1,523,200 bytes |
 | Blocks | 2,975 | 2,975 |
 | Transfer only | 101 s | 128 s |
@@ -35,14 +44,13 @@ Flashing a gateway on the bench (J533, `3Q0907530AA`, hardware `3Q0907530C`, sof
 
 Both logs together contain more than 440,000 transmitted CAN frames. Every one was confirmed on the bus, none was lost. Detailed frame logging was switched on during both runs.
 
-The ODX file is 3,060,923 bytes because it stores the data as hex text. Its complete content was transferred both times.
+The ODX file is 3,060,923 bytes because it stores the data as hex text. Its complete content was transferred.
 
 **For comparison**
 
 | Interface | Gateway flash |
 |---|---|
-| **NI USB-8502, Blue Gecko** | **1:51 min** |
-| **NI USB-8502, ODIS Engineering** | **2:19 min** |
+| **NI USB-8502 with this bridge** | **1:38 to 2:19 min** |
 | VAS5054A with [VAS5054A_Win11_x64_RESURRECTED](https://github.com/Meich3000/VAS5054A_Win11_x64_RESURRECTED) | 4:07 min |
 
 These are single runs, not a measurement series. Times from other interfaces are welcome as an [issue](../../issues), ideally with application, part number and file size.
@@ -124,7 +132,7 @@ The EXE is not signed, so Windows SmartScreen shows a notice. Checksums are in `
 > [!WARNING]
 > **The voltage is not measured.** ODIS always sees the configured fixed value (12.5 V) and "ignition on", even if the supply collapses. When flashing, the voltage must be monitored independently and kept stable.
 
-- Flashing has been tested successfully twice with a gateway on the bench, once each with ODIS Engineering and Blue Gecko. The bridge has not yet been tested in a vehicle.
+- Flashing has been tested successfully three times with a gateway on the bench, twice with ODIS Engineering and once with Blue Gecko, on two PCs. The bridge has not yet been tested in a vehicle.
 - One channel, classic CAN up to 1 Mbit/s. No CAN FD, no DoIP, no K-line.
 - Home-made, not approved by NI or Volkswagen. Use at your own risk.
 - When opening a control unit, ODIS writes workshop code and date into it. ODIS does that with any interface.
@@ -147,7 +155,7 @@ Ubuntu 24.04:
 sudo apt install gcc-mingw-w64-i686 gcc-mingw-w64-x86-64 mono-devel libmono-system-windows-forms4.0-cil zip
 ./build.sh
 ```
-With GCC 13-win32 and Binutils 2.41.90 the resulting `NI8502PT.dll` is byte-identical to the file used for both reference flashes:
+With GCC 13-win32 and Binutils 2.41.90 the resulting `NI8502PT.dll` is byte-identical to the file used for all reference flashes:
 ```
 2cbc1a83c7a47dd8b64c2fa93d031ca5c646c59c00a8bca0a5e179a2663433ae  NI8502PT.dll
 ```

@@ -28,7 +28,7 @@ gemessen: ODIS warnt damit nicht vor leerer Batterie.
 GRENZEN
 - Ein CAN-Kanal (OBD 6/14), klassisches CAN, bis 1 Mbit/s.
 - Kein CAN FD, kein DoIP, keine K-Line.
-- Flashen: am Tisch erfolgreich getestet (Gateway: ODIS-E 2:19, Blue Gecko 1:51).
+- Flashen: am Tisch erfolgreich getestet (Gateway in 1:38 bis 2:19 min).
   Eigenbau ohne Freigabe, auf eigene Verantwortung, nur mit stabiler Spannung.
 
 PROTOKOLL
