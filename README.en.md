@@ -25,11 +25,24 @@ Flashing a gateway on the bench (J533, `3Q0907530AA`, hardware `3Q0907530C`, sof
 
 | Run | Total time reported by the application |
 |---|---|
-| **ODIS Engineering, fresh PC, everything installed with setup 1.2.0** | **1:38 min** |
+| **ODIS Engineering, test PC** | **1:38 min** |
 | Blue Gecko 😉, development PC | 1:51 min |
 | ODIS Engineering, development PC | 2:19 min |
 
-The fresh PC never had any NI software installed before. The setup fetched the driver.
+**The test PC**
+
+| | |
+|---|---|
+| PC | Shuttle DH610 |
+| Processor | Intel Core i5-13600T, 14 cores, 20 threads |
+| Memory | 32 GB |
+| Operating system | Windows 11 Pro x64, build 26300 |
+| Memory integrity (HVCI) | **on** |
+| Secure Boot | off |
+| ODIS Engineering | VW D-PDU API 31.0.0, MCD kernel 24.0.0 |
+| NI software before | none, the driver was fetched by setup 1.2.0 |
+| Log | sequence only, not every frame |
+| Result reported by ODIS | 1,523,200 bytes, 0 retries, 97.988 s |
 
 **The two runs on the development PC in detail** (with every frame logged):
 
@@ -100,10 +113,10 @@ Three things were needed for ODIS to accept the interface:
 
 <a id="requirements"></a>
 ## 4. Requirements
-- Windows 10/11 x64. Tested on Windows 11.
+- Windows 10/11 x64. Tested on Windows 11, including with memory integrity turned on.
 - NI USB-8502. If the NI-XNET driver 26.8 is missing, the setup fetches it directly from National Instruments: 49 MB instead of several gigabytes, without NI applications or services. An existing [NI-XNET](https://www.ni.com/en/support/downloads/drivers/download.ni-xnet.html) installation with the 32-bit DLL is used as is.
 - Internet connection for the driver download (about 245 MB, or 285 MB if the Visual C++ runtime is missing).
-- ODIS Engineering (tested with VW D-PDU API 34.0.0) or Blue Gecko.
+- ODIS Engineering (tested with VW D-PDU API 31.0.0 and 34.0.0) or Blue Gecko.
 - Cable from D-Sub 9 to OBD: pin 7 → OBD 6 (CAN_H), pin 2 → OBD 14 (CAN_L), pin 3 → OBD 5 (ground).
 
 <a id="installation"></a>

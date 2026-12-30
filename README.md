@@ -25,11 +25,24 @@ Flash eines ausgebauten Gateways (J533, `3Q0907530AA`, Hardware `3Q0907530C`, So
 
 | Lauf | Gesamtdauer laut Programm |
 |---|---|
-| **ODIS-Engineering, frischer PC, alles mit Setup 1.2.0 installiert** | **1:38 min** |
+| **ODIS-Engineering, Test-PC** | **1:38 min** |
 | Blue Gecko 😉, Entwicklungs-PC | 1:51 min |
 | ODIS-Engineering, Entwicklungs-PC | 2:19 min |
 
-Auf dem frischen PC war vorher nie Software von NI installiert. Den Treiber hat das Setup geholt.
+**Der Test-PC**
+
+| | |
+|---|---|
+| PC | Shuttle DH610 |
+| Prozessor | Intel Core i5-13600T, 14 Kerne, 20 Threads |
+| Arbeitsspeicher | 32 GB |
+| Betriebssystem | Windows 11 Pro x64, Build 26300 |
+| Speicherintegrität (HVCI) | **eingeschaltet** |
+| Secure Boot | aus |
+| ODIS-Engineering | VW D-PDU API 31.0.0, MCD-Kernel 24.0.0 |
+| NI-Software vorher | keine, der Treiber kam über Setup 1.2.0 |
+| Protokoll | nur Ablauf, nicht jede Botschaft |
+| Ergebnis laut ODIS | 1.523.200 Byte, 0 Wiederholungen, 97,988 s |
 
 **Die beiden Läufe auf dem Entwicklungs-PC im Detail** (mit Protokoll jeder Botschaft):
 
@@ -100,10 +113,10 @@ Damit ODIS das Interface annimmt, waren drei Dinge nötig:
 
 <a id="voraussetzungen"></a>
 ## 4. Voraussetzungen
-- Windows 10/11 x64. Getestet mit Windows 11.
+- Windows 10/11 x64. Getestet mit Windows 11, auch mit eingeschalteter Speicherintegrität.
 - NI USB-8502. Den NI-XNET-Treiber 26.8 holt das Setup bei Bedarf selbst direkt bei National Instruments: 49 MB statt mehrerer Gigabyte, ohne NI-Programme und NI-Dienste. Ein vorhandenes [NI-XNET](https://www.ni.com/en/support/downloads/drivers/download.ni-xnet.html) mit 32-Bit-DLL wird weiterverwendet.
 - Internetverbindung für den Treiber-Download (rund 245 MB, bei fehlender Visual-C++-Laufzeit 285 MB).
-- ODIS-Engineering (getestet mit VW D-PDU API 34.0.0) oder Blue Gecko.
+- ODIS-Engineering (getestet mit VW D-PDU API 31.0.0 und 34.0.0) oder Blue Gecko.
 - Kabel von D-Sub 9 auf OBD: Pin 7 → OBD 6 (CAN_H), Pin 2 → OBD 14 (CAN_L), Pin 3 → OBD 5 (Masse).
 
 <a id="installation"></a>

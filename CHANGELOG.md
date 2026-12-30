@@ -4,7 +4,7 @@
 - Setup holt den fehlenden NI-XNET-Treiber selbst bei National Instruments: 49 MB, ohne NI-Programme und NI-Dienste
 - fehlende Visual-C++-Laufzeit wird mitinstalliert
 - „Entfernen“ entfernt auf Wunsch auch den selbst installierten Treiber
-- auf einem frischen PC ohne NI-Software getestet: Gateway-Flash in 1:38 min
+- auf einem PC ohne NI-Software getestet, mit eingeschalteter Speicherintegrität: Gateway-Flash in 1:38 min
 - `NI8502PT.dll` ist unverändert (1.1.0)
 
 ## 1.1.0 (30.12.2026)
