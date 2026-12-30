@@ -1,4 +1,4 @@
-# NI USB-8502 ODIS Bridge
+# NI USB-8502 to J2534 Bridge
 
 **Deutsch** | [English](README.en.md)
 
