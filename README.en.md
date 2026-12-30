@@ -25,23 +25,23 @@ Flashing a gateway on the bench (J533, `3Q0907530AA`, hardware `3Q0907530C`, sof
 
 | Run | Total time reported by the application |
 |---|---|
-| **ODIS Engineering, test PC** | **1:38 min** |
-| Blue Gecko 😉, development PC | 1:51 min |
-| ODIS Engineering, development PC | 2:19 min |
+| **ODIS Engineering, Shuttle DH610** | **1:38 min** |
+| Blue Gecko 😉, ThinkPad X1 Carbon Gen 9 | 1:51 min |
+| ODIS Engineering, ThinkPad X1 Carbon Gen 9 | 2:19 min |
 
-**The test PC**
+**The two PCs**
 
-| | |
-|---|---|
-| PC | Shuttle DH610 |
-| Processor | Intel Core i5-13600T, 14 cores, 20 threads |
-| Memory | 32 GB |
-| Operating system | Windows 11 Pro x64, build 26300 |
-| Memory integrity (HVCI) | **on** |
-| Secure Boot | off |
-| Result reported by ODIS | 1,523,200 bytes, 0 retries, 97.988 s |
+| | Shuttle DH610 | Lenovo ThinkPad X1 Carbon Gen 9 |
+|---|---|---|
+| Processor | Intel Core i5-13600T, 14 cores, 20 threads | Intel Core i5-1145G7 vPro, 4 cores, 8 threads |
+| Memory | 32 GB | 16 GB LPDDR4X-4266 |
+| Operating system | Windows 11 Pro x64, build 26300 | Windows 11 Pro, 26H2 |
+| Memory integrity (HVCI) | **on** | not checked |
+| Secure Boot | off | not checked |
 
-**The two runs on the development PC in detail** (with every frame logged):
+The run on the Shuttle as reported by ODIS: 1,523,200 bytes, 0 retries, 97.988 s.
+
+**The two runs on the ThinkPad in detail** (with every frame logged):
 
 | Measurement | Blue Gecko 😉 | ODIS Engineering |
 |---|---|---|

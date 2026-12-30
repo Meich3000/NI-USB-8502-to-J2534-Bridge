@@ -25,23 +25,23 @@ Flash eines ausgebauten Gateways (J533, `3Q0907530AA`, Hardware `3Q0907530C`, So
 
 | Lauf | Gesamtdauer laut Programm |
 |---|---|
-| **ODIS-Engineering, Test-PC** | **1:38 min** |
-| Blue Gecko 😉, Entwicklungs-PC | 1:51 min |
-| ODIS-Engineering, Entwicklungs-PC | 2:19 min |
+| **ODIS-Engineering, Shuttle DH610** | **1:38 min** |
+| Blue Gecko 😉, ThinkPad X1 Carbon Gen 9 | 1:51 min |
+| ODIS-Engineering, ThinkPad X1 Carbon Gen 9 | 2:19 min |
 
-**Der Test-PC**
+**Die beiden PCs**
 
-| | |
-|---|---|
-| PC | Shuttle DH610 |
-| Prozessor | Intel Core i5-13600T, 14 Kerne, 20 Threads |
-| Arbeitsspeicher | 32 GB |
-| Betriebssystem | Windows 11 Pro x64, Build 26300 |
-| Speicherintegrität (HVCI) | **eingeschaltet** |
-| Secure Boot | aus |
-| Ergebnis laut ODIS | 1.523.200 Byte, 0 Wiederholungen, 97,988 s |
+| | Shuttle DH610 | Lenovo ThinkPad X1 Carbon Gen 9 |
+|---|---|---|
+| Prozessor | Intel Core i5-13600T, 14 Kerne, 20 Threads | Intel Core i5-1145G7 vPro, 4 Kerne, 8 Threads |
+| Arbeitsspeicher | 32 GB | 16 GB LPDDR4X-4266 |
+| Betriebssystem | Windows 11 Pro x64, Build 26300 | Windows 11 Pro, 26H2 |
+| Speicherintegrität (HVCI) | **eingeschaltet** | nicht geprüft |
+| Secure Boot | aus | nicht geprüft |
 
-**Die beiden Läufe auf dem Entwicklungs-PC im Detail** (mit Protokoll jeder Botschaft):
+Der Lauf auf dem Shuttle laut ODIS: 1.523.200 Byte, 0 Wiederholungen, 97,988 s.
+
+**Die beiden Läufe auf dem ThinkPad im Detail** (mit Protokoll jeder Botschaft):
 
 | Messwert | Blue Gecko 😉 | ODIS-Engineering |
 |---|---|---|
