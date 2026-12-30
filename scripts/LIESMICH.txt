@@ -1,6 +1,6 @@
-NI USB-8502 als VCI fuer ODIS-E (Bruecke, Paket ohne Setup-EXE)
+NI USB-8502 als J2534-VCI (Bruecke, Paket ohne Setup-EXE)
 =======================================================
-ODIS-E -> VW D-PDU API -> PduProtocolLayer.J2534.exe -> NI8502PT.dll
+ODIS -> VW D-PDU API -> PduProtocolLayer.J2534.exe -> NI8502PT.dll
        -> NI-XNET -> USB-8502 -> CAN
 
 VORAUSSETZUNG
@@ -9,10 +9,10 @@ NI-XNET (32-Bit-nixnet.dll) ist installiert. Fehlt es:
 
 REIHENFOLGE
 1. ODIS beenden, dann "1_Installieren.cmd". Das erledigt alles in einem
-   Schritt, auch den Eintrag VW_D_PDU_API_OE in rdf64.xml (mit Sicherung).
+   Schritt, auch den Eintrag der D-PDU-API in rdf64.xml (mit Sicherung).
    Eine vorhandene Version 1.0.0 wird einfach ueberschrieben.
 2. Gateway anschliessen, "2_Testen.cmd": "ERGEBNIS: ALLES OK".
-3. ODIS-E starten, Diagnose-Interface "J2534 PassThru-Interface",
+3. ODIS starten, Diagnose-Interface "J2534 PassThru-Interface",
    Geraet "NI USB-8502".
 
 Sind in ODIS einmal keine Interfaces mehr da: "1_Installieren.cmd" noch

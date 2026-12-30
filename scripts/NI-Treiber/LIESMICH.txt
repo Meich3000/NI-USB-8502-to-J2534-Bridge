@@ -10,7 +10,7 @@ ABLAUF
 3. Lizenzvertrag von NI lesen und akzeptieren.
 4. Download abwarten (etwa 245 MB), dann mit J installieren.
 5. Am Ende muss stehen: "CAN-Port CAN1 laesst sich oeffnen".
-Danach die ODIS-Bridge installieren.
+Danach die J2534-Bridge installieren.
 
 Es entsteht der Ordner NI-USB-8502-Treiber mit Installieren, Testen und
 Entfernen. Er ist fuer den eigenen PC gedacht. Bitte nicht weitergeben:

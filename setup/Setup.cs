@@ -9,10 +9,10 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("NI USB-8502 ODIS Bridge Setup")]
-[assembly: AssemblyProduct("NI USB-8502 ODIS Bridge")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyTitle("NI USB-8502 to J2534 Bridge Setup")]
+[assembly: AssemblyProduct("NI USB-8502 to J2534 Bridge")]
+[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyFileVersion("1.2.1.0")]
 
 namespace Ni8502Setup
 {
@@ -33,7 +33,7 @@ namespace Ni8502Setup
 
         public MainForm()
         {
-            Text = "NI USB-8502 ODIS Bridge " + Core.Version;
+            Text = "NI USB-8502 to J2534 Bridge " + Core.Version;
             Font = new Font("Segoe UI", 9.75f);
             AutoScaleDimensions = new SizeF(96, 96);
             AutoScaleMode = AutoScaleMode.Dpi;
@@ -47,7 +47,7 @@ namespace Ni8502Setup
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             Controls.Add(grid);
 
-            Add(grid, new Label { Text = "NI USB-8502 → ODIS", Font = new Font("Segoe UI Semibold", 17f), ForeColor = Accent, AutoSize = true });
+            Add(grid, new Label { Text = "NI USB-8502 → J2534", Font = new Font("Segoe UI Semibold", 17f), ForeColor = Accent, AutoSize = true });
             Add(grid, new Label { Text = T("J2534-Brücke über NI-XNET. Inoffizielles Projekt, kein NI- oder VW-Produkt.", "J2534 bridge on top of NI-XNET. Unofficial, not an NI or VW product."), ForeColor = Color.DimGray, AutoSize = true, Margin = new Padding(3, 0, 3, 10) });
             for (int i = 0; i < 3; i++) Add(grid, state[i] = new Label { AutoSize = true, Margin = new Padding(3, 2, 3, 2) });
 
@@ -109,7 +109,7 @@ namespace Ni8502Setup
             bool reg = Core.Registered;
             SetState(0, Core.DriverPresent, T("NI-XNET-Treiber vorhanden", "NI-XNET driver present"), T("NI-XNET-Treiber fehlt (wird beim Installieren von NI geholt)", "NI-XNET driver missing (fetched from NI during installation)"));
             SetState(1, reg, T("Brücke installiert", "Bridge installed"), T("Brücke nicht installiert", "Bridge not installed"));
-            SetState(2, Core.EntryOk(), T("ODIS-E findet die VW-D-PDU-API", "ODIS-E can find the VW D-PDU API"), T("ODIS-Eintrag " + Core.ApiName + " fehlt (wird beim Installieren ergänzt)", "ODIS entry " + Core.ApiName + " missing (added during installation)"));
+            SetState(2, Core.EntryOk(), T("ODIS findet die VW-D-PDU-API", "ODIS can find the VW D-PDU API"), T("ODIS-Eintrag fehlt (wird beim Installieren ergänzt)", "ODIS entry missing (added during installation)"));
             install.Text = reg && Core.DriverPresent ? T("Übernehmen", "Apply") : T("Installieren", "Install");
             test.Enabled = reg && Core.DriverPresent;
             remove.Enabled = reg || Driver.InstalledByUs;
@@ -190,8 +190,8 @@ namespace Ni8502Setup
         void DoRemove()
         {
             if (MessageBox.Show(this, T("Brücke entfernen?", "Remove the bridge?"), Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
-            bool entry = Core.EntryAddedByUs && MessageBox.Show(this, T("Auch den ergänzten ODIS-Eintrag " + Core.ApiName + " entfernen?\n\nAndere Interfaces in ODIS-E brauchen ihn. Im Zweifel: Nein.",
-                "Also remove the added ODIS entry " + Core.ApiName + "?\n\nOther interfaces in ODIS-E need it. If in doubt: No."), Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+            bool entry = Core.EntryAddedByUs && MessageBox.Show(this, T("Auch den ergänzten ODIS-Eintrag entfernen?\n\nAndere Interfaces in ODIS brauchen ihn. Im Zweifel: Nein.",
+                "Also remove the added ODIS entry?\n\nOther interfaces in ODIS need it. If in doubt: No."), Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
             bool driver = Driver.InstalledByUs && MessageBox.Show(this, T("Auch den NI-Treiber entfernen, den dieses Projekt installiert hat?", "Also remove the NI driver that this project installed?"),
                 Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
             Run(delegate { Core.Uninstall(entry, Log); if (driver) Driver.Uninstall(Log); });

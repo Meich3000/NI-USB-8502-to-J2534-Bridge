@@ -4,7 +4,7 @@
 
 ![NI USB-8502 als VCI in ODIS](docs/images/banner.jpg)
 
-Das CAN-Interface **NI USB-8502** als VCI in ODIS-Engineering und Blue Gecko 😉: Diagnose und Flashen, ohne die Programme zu verändern. **Gateway geflasht in 1:38 min.**
+Das CAN-Interface **NI USB-8502** als J2534-VCI für **ODIS**, **Blue Gecko 😉**, **DiagRA** und **VC-Tool**: Diagnose und Flashen, ohne die Programme zu verändern. **Gateway geflasht in 1:38 min.**
 
 Der Weg ist bewusst der kleinstmögliche: **eine DLL mit 59 kB, ein J2534-Registry-Eintrag, ein Listeneintrag für die VW D-PDU API.** Kein eigener Kerneltreiber, kein Dienst, kein Autostart, kein NI-Programm im Hintergrund.
 
@@ -25,9 +25,9 @@ Flash eines ausgebauten Gateways (J533, `3Q0907530AA`, Hardware `3Q0907530C`, So
 
 | Lauf | Gesamtdauer laut Programm |
 |---|---|
-| **ODIS-Engineering, Shuttle DH610** | **1:38 min** |
+| **ODIS, Shuttle DH610** | **1:38 min** |
 | Blue Gecko 😉, ThinkPad X1 Carbon Gen 9 | 1:51 min |
-| ODIS-Engineering, ThinkPad X1 Carbon Gen 9 | 2:19 min |
+| ODIS, ThinkPad X1 Carbon Gen 9 | 2:19 min |
 
 **Die beiden PCs**
 
@@ -43,7 +43,7 @@ Der Lauf auf dem Shuttle laut ODIS: 1.523.200 Byte, 0 Wiederholungen, 97,988 s.
 
 **Die beiden Läufe auf dem ThinkPad im Detail** (mit Protokoll jeder Botschaft):
 
-| Messwert | Blue Gecko 😉 | ODIS-Engineering |
+| Messwert | Blue Gecko 😉 | ODIS |
 |---|---|---|
 | Übertragene Flashdaten | 1.523.200 Byte | 1.523.200 Byte |
 | Blöcke | 2.975 | 2.975 |
@@ -86,7 +86,7 @@ Quelle: [USB-8502 Specifications, NI](https://www.ni.com/docs/en-US/bundle/usb-8
 <a id="aufbau"></a>
 ## 3. So funktioniert es
 ```
-ODIS-Engineering
+ODIS
  └─ VW D-PDU API ................. gehört zu ODIS, macht ISO-TP und TP 2.0 selbst
      └─ PduProtocolLayer.J2534.exe  gehört zur D-PDU API, 32 Bit
          └─ NI8502PT.dll ......... dieses Projekt: SAE J2534-1 (04.04), rohes CAN
@@ -97,7 +97,7 @@ ODIS-Engineering
 Damit ODIS das Interface annimmt, waren drei Dinge nötig:
 1. **Sendebestätigung in Reihenfolge.** Die VW-Schicht erwartet jede gesendete Botschaft unverändert und in Sendereihenfolge zurück. Die Brücke nutzt dafür das echte Sende-Echo von NI-XNET: Bestätigt wird, was auf dem Bus war.
 2. **Spannung und Klemme 15.** Ohne Angabe sieht ODIS 0,000 V und bricht den Diagnoseeinstieg mit `ODS8001E` ab. Das USB-8502 kann nicht messen, deshalb meldet die Brücke einen festen Wert (siehe [Grenzen](#grenzen)).
-3. **Eintrag `VW_D_PDU_API_OE`** in `rdf64.xml`. Fehlt er, zeigt ODIS-E gar keine Interfaces. Das Setup ergänzt ihn bei Bedarf und legt vorher eine Sicherung an.
+3. **Eintrag der VW D-PDU API** in `rdf64.xml`. Fehlt er, zeigt ODIS gar keine Interfaces. Das Setup ergänzt ihn bei Bedarf und legt vorher eine Sicherung an.
 
 | Pfad | Inhalt |
 |---|---|
@@ -113,13 +113,15 @@ Damit ODIS das Interface annimmt, waren drei Dinge nötig:
 - Windows 10/11 x64. Getestet mit Windows 11, auch mit eingeschalteter Speicherintegrität und Secure Boot.
 - NI USB-8502. Den NI-XNET-Treiber 26.8 holt das Setup bei Bedarf selbst direkt bei National Instruments: 49 MB statt mehrerer Gigabyte, ohne NI-Programme und NI-Dienste. Ein vorhandenes [NI-XNET](https://www.ni.com/en/support/downloads/drivers/download.ni-xnet.html) mit 32-Bit-DLL wird weiterverwendet.
 - Internetverbindung für den Treiber-Download (rund 245 MB, bei fehlender Visual-C++-Laufzeit 285 MB).
-- ODIS-Engineering (getestet mit VW D-PDU API 31.0.0 und 34.0.0) oder Blue Gecko.
+- Ein Diagnoseprogramm mit J2534-Anbindung, das rohes CAN nutzt:
+  - **ODIS** und **Blue Gecko**: Diagnose und Flashen getestet
+  - **DiagRA** und **VC-Tool**: über J2534 wählbar, noch keine Referenzwerte
 - Kabel von D-Sub 9 auf OBD: Pin 7 → OBD 6 (CAN_H), Pin 2 → OBD 14 (CAN_L), Pin 3 → OBD 5 (Masse).
 
 <a id="installation"></a>
 ## 5. Installation
 1. USB-8502 anstecken und ODIS beenden.
-2. `NI8502-ODIS-Bridge-Setup-1.2.0.exe` aus den [Releases](../../releases) starten.
+2. `NI8502-J2534-Bridge-Setup-1.2.1.exe` aus den [Releases](../../releases) starten.
 3. **Tischaufbau** (Abschlusswiderstand ein) oder **Fahrzeug** (aus) wählen, dann **Installieren**. Fehlt der NI-Treiber, zeigt das Setup zuerst den Lizenzvertrag von NI und lädt ihn dann.
 4. Gateway anschließen, **Gateway testen**. Am Ende muss `ERGEBNIS: ALLES OK` stehen. Der Test liest nur.
 5. In ODIS als Diagnose-Interface **„J2534 PassThru-Interface“** und dann **„NI USB-8502“** wählen.
@@ -135,14 +137,14 @@ Die EXE ist nicht signiert. Windows SmartScreen zeigt deshalb einen Hinweis. Pr�
 | Ordner `C:\Program Files (x86)\NI8502-PassThru` | wird gelöscht |
 | Ordner `C:\ProgramData\NI8502-PassThru` (Einstellungen, Protokoll) | wird gelöscht |
 | `HKLM\SOFTWARE\WOW6432Node\PassThruSupport.04.04\0_NI_USB-8502` | wird gelöscht |
-| Eintrag `VW_D_PDU_API_OE` in `rdf64.xml`, nur falls er fehlt. Sicherung: `rdf64.xml.vor-NI8502` | bleibt auf Wunsch, weil andere Interfaces ihn brauchen |
+| Eintrag der VW D-PDU API in `rdf64.xml`, nur falls er fehlt. Sicherung: `rdf64.xml.vor-NI8502` | bleibt auf Wunsch, weil andere Interfaces ihn brauchen |
 
 <a id="grenzen"></a>
 ## 6. Grenzen
 > [!WARNING]
 > **Die Spannung ist nicht gemessen.** ODIS sieht immer den eingestellten Festwert (12,5 V) und „Zündung ein“, auch wenn die Versorgung einbricht. Beim Flashen muss die Spannung deshalb unabhängig überwacht und stabil gehalten werden.
 
-- Flashen ist mit einem Gateway am Tisch dreimal erfolgreich getestet, zweimal mit ODIS-Engineering und einmal mit Blue Gecko, auf zwei PCs. Im Fahrzeug ist die Brücke noch nicht getestet.
+- Flashen ist mit einem Gateway am Tisch dreimal erfolgreich getestet, zweimal mit ODIS und einmal mit Blue Gecko, auf zwei PCs. Im Fahrzeug ist die Brücke noch nicht getestet.
 - Ein Kanal, klassisches CAN bis 1 Mbit/s. Kein CAN FD, kein DoIP, keine K-Line.
 - Eigenbau ohne Freigabe von NI oder Volkswagen. Nutzung auf eigene Verantwortung.
 - ODIS schreibt beim Öffnen eines Steuergeräts Werkstattcode und Datum hinein. Das macht ODIS mit jedem Interface.
@@ -151,7 +153,7 @@ Die EXE ist nicht signiert. Windows SmartScreen zeigt deshalb einen Hinweis. Pr�
 ## 7. Fehlersuche
 | Anzeichen | Ursache und Lösung |
 |---|---|
-| ODIS zeigt gar keine Interfaces | Eintrag `VW_D_PDU_API_OE` fehlt. ODIS beenden, Setup starten, „Übernehmen“. |
+| ODIS zeigt gar keine Interfaces | Der Eintrag der VW D-PDU API in `rdf64.xml` fehlt. ODIS beenden, Setup starten, „Übernehmen“. |
 | `ODS8001E` beim Diagnoseeinstieg | ODIS sieht 0 V. Spannungswert im Setup prüfen. |
 | Test: „keine Antwort“ | Gateway versorgt? CAN_H/CAN_L vertauscht? Am Tisch: Abschlusswiderstand ein? |
 | Test: Gerät nicht angesteckt oder belegt | Läuft noch ein anderes Programm mit NI-XNET oder ODIS? |
@@ -176,4 +178,4 @@ Eigenständig entwickelt auf Grundlage von SAE J2534-1. Die Schnittstelle zwisch
 
 Lizenz: [GPL-3.0](LICENSE).
 
-Inoffizielles Projekt, nicht verbunden mit National Instruments (NI/Emerson) oder der Volkswagen AG. „National Instruments“, „NI“ und „NI-XNET“ sowie „ODIS“ und „VAS“ gehören ihren jeweiligen Inhabern und dienen hier nur zur Beschreibung. Das Foto ist eine eigene Aufnahme.
+Inoffizielles Projekt, nicht verbunden mit National Instruments (NI/Emerson) oder der Volkswagen AG. „National Instruments“, „NI“ und „NI-XNET“ sowie „ODIS“, „VAS“, „DiagRA“ und „VC-Tool“ gehören ihren jeweiligen Inhabern und dienen hier nur zur Beschreibung. Das Foto ist eine eigene Aufnahme.

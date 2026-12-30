@@ -1,8 +1,8 @@
 1 ICON "app.ico"
 1 24 "app.manifest"
 1 VERSIONINFO
-FILEVERSION 1,2,0,0
-PRODUCTVERSION 1,2,0,0
+FILEVERSION 1,2,1,0
+PRODUCTVERSION 1,2,1,0
 FILEOS 0x40004
 FILETYPE 1
 BEGIN
@@ -10,11 +10,11 @@ BEGIN
   BEGIN
     BLOCK "000004b0"
     BEGIN
-      VALUE "FileDescription", "NI USB-8502 ODIS Bridge Setup"
-      VALUE "ProductName", "NI USB-8502 ODIS Bridge"
-      VALUE "FileVersion", "1.2.0"
-      VALUE "ProductVersion", "1.2.0"
-      VALUE "OriginalFilename", "NI8502-ODIS-Bridge-Setup-1.2.0.exe"
+      VALUE "FileDescription", "NI USB-8502 to J2534 Bridge Setup"
+      VALUE "ProductName", "NI USB-8502 to J2534 Bridge"
+      VALUE "FileVersion", "1.2.1"
+      VALUE "ProductVersion", "1.2.1"
+      VALUE "OriginalFilename", "NI8502-J2534-Bridge-Setup-1.2.1.exe"
       VALUE "LegalCopyright", "GPL-3.0"
     END
   END

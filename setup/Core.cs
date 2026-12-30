@@ -27,7 +27,7 @@ namespace Ni8502Setup
 
     public static class Core
     {
-        public const string Version = "1.2.0";
+        public const string Version = "1.2.1";
         public const int DefaultMillivolt = 12500;
         public const string ApiName = "VW_D_PDU_API_OE";
         const string PtRoot = @"SOFTWARE\WOW6432Node\PassThruSupport.04.04";
@@ -176,7 +176,7 @@ namespace Ni8502Setup
                     {
                         n.ParentNode.RemoveChild(n);
                         SaveRdf(x, rdf, false);
-                        log(T("[ OK ]    ODIS-Eintrag entfernt: ", "[ OK ]    ODIS entry removed: ") + ApiName);
+                        log(T("[ OK ]    ODIS-Eintrag entfernt", "[ OK ]    ODIS entry removed"));
                     }
                 }
             }
@@ -250,19 +250,19 @@ namespace Ni8502Setup
         static void EnsureEntry(Action<string> log)
         {
             string rdf = RdfPath(), warn = T("[HINWEIS] ", "[NOTE]    ");
-            if (!File.Exists(rdf)) { log(warn + T("ODIS-E ist hier nicht eingerichtet, es fehlt: ", "ODIS-E is not set up here, missing: ") + rdf); return; }
+            if (!File.Exists(rdf)) { log(warn + T("ODIS ist hier nicht eingerichtet, es fehlt: ", "ODIS is not set up here, missing: ") + rdf); return; }
             XmlDocument x = LoadRdf(rdf);
             XmlNode old = FindEntry(x);
             if (old != null)
             {
                 string dll = EntryDll(old);
                 log(File.Exists(dll)
-                    ? "[ OK ]    " + ApiName + T(" ist schon eingetragen", " is already listed")
-                    : warn + ApiName + T(" zeigt auf eine fehlende Datei und bleibt unverändert: ", " points to a missing file and is left unchanged: ") + dll);
+                    ? T("[ OK ]    ODIS-Eintrag ist vorhanden", "[ OK ]    ODIS entry present")
+                    : warn + T("Der ODIS-Eintrag zeigt auf eine fehlende Datei und bleibt unverändert: ", "The ODIS entry points to a missing file and is left unchanged: ") + dll);
                 return;
             }
             string dir = FindPduApi();
-            if (dir == null) { log(warn + T("Kein vollständiger Ordner VW_PDUAPI_OE gefunden", "No complete VW_PDUAPI_OE folder found")); return; }
+            if (dir == null) { log(warn + T("Kein vollständiger Ordner der VW-D-PDU-API gefunden", "No complete VW D-PDU API folder found")); return; }
             string backup = rdf + ".vor-NI8502";
             if (!File.Exists(backup)) File.Copy(rdf, backup);
             string u = "file:/" + dir.Replace('\\', '/');
@@ -274,7 +274,7 @@ namespace Ni8502Setup
             x.DocumentElement.AppendChild(f);
             SaveRdf(x, rdf, true);
             File.WriteAllText(Marker, rdf);
-            log("[ OK ]    " + ApiName + T(" ergänzt -> ", " added -> ") + dir);
+            log(T("[ OK ]    ODIS-Eintrag ergänzt -> ", "[ OK ]    ODIS entry added -> ") + dir);
             log("          " + T("Sicherung: ", "Backup: ") + backup);
         }
     }

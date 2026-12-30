@@ -53,8 +53,8 @@ function ODIS-Pruefen {
     Write-Host "  D-PDU-API: $name -> $dll $(if (-not $ok) { '(DATEI FEHLT)' })"
     if ($name -eq $ApiName -and $ok) { $da = $true }
   }
-  if ($da) { Gut "$ApiName ist eingetragen, ODIS-E kann seine VCI-Schnittstelle finden" }
-  else { Hinweis "$ApiName fehlt oder zeigt ins Leere. ODIS-E findet so vermutlich kein VCI. Loesung: 1_Installieren.cmd noch einmal ausfuehren." }
+  if ($da) { Gut "D-PDU-API ist eingetragen, ODIS kann seine VCI-Schnittstelle finden" }
+  else { Hinweis "D-PDU-API-Eintrag fehlt oder zeigt ins Leere. ODIS findet so vermutlich kein VCI. Loesung: 1_Installieren.cmd noch einmal ausfuehren." }
 }
 
 function Installieren {
@@ -112,8 +112,8 @@ function ODIS-Eintrag {
   $alt = $x.SelectSingleNode("//MVCI_PDU_API[SHORT_NAME='$ApiName']")
   if ($alt) {
     $dll = Zu-Pfad $alt.SelectSingleNode('LIBRARY_FILE').GetAttribute('URI')
-    if (Test-Path -LiteralPath $dll) { Gut "$ApiName ist schon richtig eingetragen, nichts zu tun."; return }
-    throw "$ApiName ist eingetragen, zeigt aber auf eine fehlende Datei: $dll. Das bitte nicht automatisch aendern."
+    if (Test-Path -LiteralPath $dll) { Gut "ODIS-Eintrag ist schon richtig, nichts zu tun."; return }
+    throw "Der ODIS-Eintrag zeigt auf eine fehlende Datei: $dll. Das bitte nicht automatisch aendern."
   }
   $ordner = $null
   foreach ($o in 'VW_PDUAPI_OE_34', 'VW_PDUAPI_OE') {
@@ -135,7 +135,7 @@ function ODIS-Eintrag {
   } catch { [IO.File]::WriteAllBytes($rdf, $vorher); throw }
   New-Item -ItemType Directory -Force $Daten | Out-Null
   Set-Content -LiteralPath $Merker -Value $rdf -Encoding UTF8
-  Gut "ODIS-Eintrag $ApiName ergaenzt -> $ordner"
+  Gut "ODIS-Eintrag ergaenzt -> $ordner"
   Write-Host "  Geaendert: $rdf (vorhandene Eintraege unveraendert)"
   Write-Host "  Sicherung: $sich"
 }
@@ -168,7 +168,7 @@ function Entfernen {
   if (Test-Path $PtKey) { Remove-Item $PtKey -Recurse -Force }
   if (Test-Path $Merker) {
     $rdf = (Get-Content -LiteralPath $Merker -Encoding UTF8 | Select-Object -First 1)
-    if ((Read-Host "Auch den ergaenzten ODIS-Eintrag $ApiName wieder entfernen? Andere VCIs in ODIS-E brauchen ihn. (J/N)") -match '^[jJ]') {
+    if ((Read-Host "Auch den ergaenzten ODIS-Eintrag wieder entfernen? Andere VCIs in ODIS brauchen ihn. (J/N)") -match '^[jJ]') {
       $x = Lies-Rdf $rdf
       $n = $x.SelectSingleNode("//MVCI_PDU_API[SHORT_NAME='$ApiName']")
       if ($n) {
