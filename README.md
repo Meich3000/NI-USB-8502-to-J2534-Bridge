@@ -92,17 +92,14 @@ Damit ODIS das Interface annimmt, waren drei Dinge nötig:
 <a id="voraussetzungen"></a>
 ## 4. Voraussetzungen
 - Windows 10/11 x64. Getestet mit Windows 11.
-- NI USB-8502 mit **NI-XNET** samt 32-Bit-Laufzeit (`C:\Windows\SysWOW64\nixnet.dll`). NI-XNET gibt es bei [NI](https://www.ni.com/en/support/downloads/drivers/download.ni-xnet.html). Dieses Repo enthält keine Dateien von NI.
-  Getestet mit Version 26.8, die die 32-Bit-DLL mitbringt. Laut [NI-Dokumentation](https://www.ni.com/docs/en-US/bundle/ni-xnet/page/requirements.html) werden 32-Bit-Programme offiziell nicht mehr unterstützt, neuere Versionen könnten die DLL also weglassen.
+- NI USB-8502 und der [NI-XNET-Treiber von National Instruments](https://www.ni.com/en/support/downloads/drivers/download.ni-xnet.html). Getestet mit den Treiberdateien der Version 26.8.
 - ODIS-Engineering (getestet mit VW D-PDU API 34.0.0) oder Blue Gecko.
 - Kabel von D-Sub 9 auf OBD: Pin 7 → OBD 6 (CAN_H), Pin 2 → OBD 14 (CAN_L), Pin 3 → OBD 5 (Masse).
 
-**Es geht noch kleiner:** Beide Referenzflashs liefen ohne NI-Suite, nur mit dem Gerätetreiber `nixnetusb` 26.8, den NI-XNET-DLLs (19 je Architektur) und der USB-Firmware (3 Dateien). Diese Dateien gehören NI und dürfen hier nicht verteilt werden. Mit einer vollständigen NI-XNET-Installation ist die Brücke noch nicht getestet.
-
 <a id="installation"></a>
 ## 5. Installation
-1. ODIS beenden.
-2. `NI8502-ODIS-Bridge-Setup-1.1.0.exe` aus den [Releases](../../releases) starten.
+1. NI-XNET-Treiber installieren und das USB-8502 anstecken.
+2. ODIS beenden und `NI8502-ODIS-Bridge-Setup-1.1.0.exe` aus den [Releases](../../releases) starten.
 3. **Tischaufbau** (Abschlusswiderstand ein) oder **Fahrzeug** (aus) wählen, dann **Installieren**.
 4. Gateway anschließen, **Gateway testen**. Am Ende muss `ERGEBNIS: ALLES OK` stehen. Der Test liest nur.
 5. In ODIS als Diagnose-Interface **„J2534 PassThru-Interface“** und dann **„NI USB-8502“** wählen.
